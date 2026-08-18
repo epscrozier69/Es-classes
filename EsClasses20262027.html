@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EPS - Classes 2026-2027</title>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --accent: #0ea5e9;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --fille: #ec4899;
+    --garcon: #3b82f6;
+    --option: #8b5cf6;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 60px;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+    color: #fff;
+    padding: 28px 20px 32px;
+    box-shadow: 0 4px 20px rgba(37,99,235,0.25);
+  }
+  header .inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  header p {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+    opacity: 0.9;
+  }
+  .import-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.6; cursor: wait; }
+  .btn-primary { background: #fff; color: var(--primary-dark); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .btn-primary:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.22); }
+  .btn-ghost { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.4); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.25); }
+  .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
+  .btn-outline:hover { background: #eff6ff; }
+  .btn-export { background: #16a34a; color: #fff; }
+  .btn-export:hover { background: #15803d; }
+  .btn-small { padding: 6px 12px; font-size: 0.8rem; }
+  input[type="file"] { display: none; }
+
+  main {
+    max-width: 1200px;
+    margin: 24px auto 0;
+    padding: 0 20px;
+  }
+
+  #importStatus {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.9);
+  }
+
+  #errorBanner {
+    display: none;
+    background: var(--danger-bg);
+    border: 1px solid #fecaca;
+    color: var(--danger);
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  section.panel {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+  }
+  section.panel h2 {
+    margin: 0 0 14px;
+    font-size: 1.05rem;
+    color: var(--text);
+  }
+  #selectorEmpty {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .selector-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .selector-toolbar .links {
+    display: flex;
+    gap: 14px;
+  }
+  .selector-toolbar .links a {
+    font-size: 0.82rem;
+    color: var(--primary);
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .selector-toolbar .links a:hover { text-decoration: underline; }
+
+  .niveau-group { margin-bottom: 16px; }
+  .niveau-group h3 {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin: 0 0 8px;
+  }
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 8px;
+  }
+  .checkbox-grid label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .checkbox-grid label:hover { background: #eff6ff; }
+  .checkbox-grid input { accent-color: var(--primary); }
+  .checkbox-grid label.selected {
+    background: #dbeafe;
+    border-color: var(--primary);
+    color: var(--primary-dark);
+    font-weight: 700;
+  }
+
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    padding: 10px 18px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    margin-bottom: -2px;
+  }
+  .tab-btn:hover { color: var(--primary-dark); }
+  .tab-btn.active { color: var(--primary-dark); border-bottom-color: var(--primary); }
+
+  .class-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .class-card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+  }
+  .class-card-header h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    color: var(--primary-dark);
+  }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: var(--text);
+  }
+  .chip.total { background: #e2e8f0; color: var(--text); }
+  .chip.fille { background: #fce7f3; color: var(--fille); }
+  .chip.garcon { background: #dbeafe; color: var(--garcon); }
+  .chip.option { background: #ede9fe; color: var(--option); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: auto; max-width: 100%; border-collapse: collapse; table-layout: auto; }
+  thead th {
+    text-align: left;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: var(--muted);
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 0 6px;
+    font-size: 0.85rem;
+    border-bottom: 1px solid #f1f5f9;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  tbody td.col-numero { padding: 3px 6px; color: var(--muted); text-align: center; }
+  td input.cell-input, td select.cell-input { width: auto; min-width: 4ch; }
+  tbody tr:hover { background: #f8fafc; }
+  .empty-state {
+    padding: 24px 20px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    text-align: center;
+  }
+
+  .cell-input {
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    padding: 3px 4px;
+    border-radius: 6px;
+    line-height: 1.2;
+  }
+  .cell-input:hover { border-color: var(--border); }
+  .cell-input:focus { border-color: var(--primary); background: #fff; outline: none; }
+  select.cell-input { cursor: pointer; }
+
+  .btn-icon-delete {
+    background: transparent;
+    border: none;
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .btn-icon-delete:hover { background: var(--danger-bg); }
+
+  .add-row-bar {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    margin-top: 30px;
+  }
+
+  @media (max-width: 640px) {
+    header h1 { font-size: 1.25rem; }
+    .class-card-header h2 { font-size: 1.05rem; }
+    thead th { padding: 8px 10px; font-size: 0.75rem; }
+    tbody td { padding: 3px 4px; font-size: 0.82rem; }
+    section.panel { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <div>
+      <h1>EPS - Classes 2026-2027</h1>
+      <p id="importStatus">Aucun import effectué</p>
+    </div>
+    <div class="import-actions">
+      <button class="btn btn-primary" id="btnImportSheet">⇩ Importer les élèves du collège</button>
+      <button class="btn btn-ghost" id="btnImportFile">📁 Importer depuis un fichier</button>
+      <input type="file" id="fileInput" accept=".csv,.xlsx,.xls">
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="errorBanner"></div>
+
+  <p id="selectorEmpty">Importez la liste des élèves pour commencer.</p>
+
+  <div id="appBody" style="display:none;">
+    <div class="tab-bar" id="tabBar"></div>
+    <div id="tabContent"></div>
+  </div>
+</main>
+
+<footer>EPS - Classes 2026-2027</footer>
+
+<script>
+(function () {
+  const SHEET_ID = '10ICxmGNOVOMlH9QrUCBRDceSzHpFwOKtCrPC_t1qKqk';
+
+  const LS_STUDENTS = 'epsClasses_students';
+  const LS_SELECTED = 'epsClasses_selected';
+  const LS_LAST_IMPORT = 'epsClasses_lastImport';
+  const LS_APPS_SCRIPT_URL = 'epsClasses_appsScriptUrl';
+
+  const btnImportSheet = document.getElementById('btnImportSheet');
+  const btnImportFile = document.getElementById('btnImportFile');
+  const fileInput = document.getElementById('fileInput');
+  const importStatus = document.getElementById('importStatus');
+  const errorBanner = document.getElementById('errorBanner');
+  const selectorEmpty = document.getElementById('selectorEmpty');
+  const appBody = document.getElementById('appBody');
+  const tabBar = document.getElementById('tabBar');
+  const tabContent = document.getElementById('tabContent');
+
+  let students = loadJSON(LS_STUDENTS, []);
+  let selectedClasses = loadJSON(LS_SELECTED, []);
+  let activeTab = 'selection';
+
+  function loadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) { return fallback; }
+  }
+  function saveJSON(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+  function saveStudents() { saveJSON(LS_STUDENTS, students); }
+  function saveSelected() { saveJSON(LS_SELECTED, selectedClasses); }
+
+  function genId() {
+    return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
+  }
+
+  function stripAccents(str) {
+    return (str || '').toString().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  }
+  function normalizeKey(str) {
+    return stripAccents(str).toLowerCase().trim().replace(/[^a-z]/g, '');
+  }
+
+  function normalizeClasse(raw) {
+    const s = (raw || '').toString().trim();
+    if (!s) return '';
+    const m = s.match(/^(\d)\D*?(\d+|[A-Za-z]+)\s*$/);
+    if (m) {
+      const niveau = m[1];
+      let suffixe = m[2];
+      if (/^\d+$/.test(suffixe)) suffixe = String(parseInt(suffixe, 10));
+      else suffixe = suffixe.toUpperCase();
+      return `${niveau}ème${suffixe}`;
+    }
+    return s;
+  }
+
+  function normalizeSexe(raw) {
+    const s = normalizeKey(raw);
+    if (!s) return '';
+    const c = s[0];
+    if (c === 'f') return 'Fille';
+    if (c === 'g' || c === 'm' || c === 'h') return 'Garçon';
+    return (raw || '').toString().trim();
+  }
+
+  const HEADER_CANDIDATES = {
+    nom: ['nom'],
+    prenom: ['prenom'],
+    nomPrenom: ['nomprenom', 'nometprenom', 'eleve', 'eleves', 'nomcomplet', 'identite'],
+    classe: ['classe', 'class'],
+    sexe: ['sexe', 'genre', 'sex'],
+    option: ['option', 'options']
+  };
+
+  function mapHeaders(headerRow) {
+    const normalized = headerRow.map(normalizeKey);
+    const colIndex = {};
+    Object.keys(HEADER_CANDIDATES).forEach(field => {
+      const candidates = HEADER_CANDIDATES[field];
+      colIndex[field] = normalized.findIndex(h => candidates.includes(h));
+    });
+    if (colIndex.classe === -1) {
+      throw new Error("Colonne 'Classe' introuvable dans le fichier importé. Vérifiez les en-têtes du tableau.");
+    }
+    if (colIndex.nom === -1 && colIndex.nomPrenom === -1) {
+      throw new Error("Colonne 'Nom' (ou 'Nom Prénom') introuvable dans le fichier importé. Vérifiez les en-têtes du tableau.");
+    }
+    return colIndex;
+  }
+
+  function rowsToStudents(rows) {
+    if (!rows.length) throw new Error('Le fichier importé est vide.');
+    const headerRow = rows[0];
+    const colIndex = mapHeaders(headerRow);
+    const result = [];
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      if (!r || r.every(c => (c || '').toString().trim() === '')) continue;
+      const get = (idx) => idx >= 0 && r[idx] !== undefined ? r[idx].toString().trim() : '';
+
+      let nomPrenom = '';
+      if (colIndex.nom >= 0 && colIndex.prenom >= 0) {
+        nomPrenom = `${get(colIndex.nom)} ${get(colIndex.prenom)}`.trim();
+      } else if (colIndex.nomPrenom >= 0) {
+        nomPrenom = get(colIndex.nomPrenom);
+      } else if (colIndex.nom >= 0) {
+        nomPrenom = get(colIndex.nom);
+      }
+      if (!nomPrenom) continue;
+
+      const classe = normalizeClasse(get(colIndex.classe));
+      const sexe = normalizeSexe(get(colIndex.sexe));
+      const option = get(colIndex.option);
+      result.push({ id: genId(), nomPrenom, classe, sexe, option });
+    }
+    return result;
+  }
+
+  function setLoading(loading, label) {
+    btnImportSheet.disabled = loading;
+    btnImportFile.disabled = loading;
+    if (loading) importStatus.textContent = label || 'Importation en cours...';
+    else updateImportStatusText();
+  }
+
+  function updateImportStatusText() {
+    const last = localStorage.getItem(LS_LAST_IMPORT);
+    if (!last) {
+      importStatus.textContent = 'Aucun import effectué';
+    } else {
+      const d = new Date(last);
+      importStatus.textContent = `Dernier import : ${d.toLocaleDateString('fr-FR')} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} — ${students.length} élève(s)`;
+    }
+  }
+
+  function showError(message) {
+    errorBanner.style.display = 'block';
+    errorBanner.textContent = message;
+  }
+  function hideError() {
+    errorBanner.style.display = 'none';
+    errorBanner.textContent = '';
+  }
+
+  function applyNewStudents(newStudents) {
+    students = newStudents;
+    saveStudents();
+    localStorage.setItem(LS_LAST_IMPORT, new Date().toISOString());
+    hideError();
+    updateImportStatusText();
+    renderAll();
+  }
+
+  function fetchGoogleSheetJsonp(sheetId, gid) {
+    return new Promise((resolve, reject) => {
+      const callbackName = `__epsGSQ_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
+      const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?gid=${gid}&headers=1&tqx=responseHandler:${callbackName};out:json`;
+      const script = document.createElement('script');
+
+      const cleanup = () => {
+        delete window[callbackName];
+        if (script.parentNode) script.parentNode.removeChild(script);
+        clearTimeout(timer);
+      };
+
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error("Impossible de contacter Google Sheets (délai dépassé). Vérifiez votre connexion et que le fichier est partagé en \"Tous les utilisateurs disposant du lien\", ou utilisez l'import manuel via un fichier CSV/XLSX."));
+      }, 10000);
+
+      window[callbackName] = (json) => {
+        cleanup();
+        resolve(json);
+      };
+
+      script.onerror = () => {
+        cleanup();
+        reject(new Error("Le fichier Google Sheets n'a pas pu être chargé. Vérifiez qu'il est partagé en \"Tous les utilisateurs disposant du lien\", ou utilisez l'import manuel via un fichier CSV/XLSX."));
+      };
+
+      document.head.appendChild(script);
+      script.src = url;
+    });
+  }
+
+  function gvizJsonToRows(json) {
+    if (!json || !json.table) {
+      throw new Error("Réponse inattendue de Google Sheets. Vérifiez le lien du fichier.");
+    }
+    const cols = json.table.cols || [];
+    const headerRow = cols.map(c => (c.label && c.label.trim()) || c.id || '');
+    const dataRows = (json.table.rows || []).map(r =>
+      (r.c || []).map(cell => {
+        if (!cell) return '';
+        return cell.f !== undefined && cell.f !== null ? cell.f : (cell.v !== undefined && cell.v !== null ? cell.v : '');
+      })
+    );
+    return [headerRow, ...dataRows];
+  }
+
+  btnImportSheet.addEventListener('click', async () => {
+    setLoading(true, 'Importation depuis Google Sheets...');
+    try {
+      const json = await fetchGoogleSheetJsonp(SHEET_ID, 0);
+      const rows = gvizJsonToRows(json);
+      const newStudents = rowsToStudents(rows);
+      applyNewStudents(newStudents);
+    } catch (err) {
+      showError(err.message || "Une erreur est survenue lors de l'import.");
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  btnImportFile.addEventListener('click', () => fileInput.click());
+
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    setLoading(true, `Importation du fichier ${file.name}...`);
+    const reader = new FileReader();
+    const isCsv = /\.csv$/i.test(file.name);
+    reader.onload = (e) => {
+      try {
+        let rows;
+        if (isCsv) {
+          const parsed = Papa.parse(e.target.result.trim(), { skipEmptyLines: true });
+          rows = parsed.data;
+        } else {
+          const wb = XLSX.read(e.target.result, { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+        }
+        const newStudents = rowsToStudents(rows);
+        applyNewStudents(newStudents);
+      } catch (err) {
+        showError(err.message || "Une erreur est survenue lors de l'import du fichier.");
+      } finally {
+        setLoading(false);
+        fileInput.value = '';
+      }
+    };
+    reader.onerror = () => {
+      showError('Impossible de lire ce fichier.');
+      setLoading(false);
+    };
+    if (isCsv) reader.readAsText(file, 'UTF-8');
+    else reader.readAsArrayBuffer(file);
+  });
+
+  function getDistinctClasses() {
+    const set = new Set(students.map(s => s.classe).filter(Boolean));
+    return Array.from(set).sort(compareClasseNames);
+  }
+
+  function compareClasseNames(a, b) {
+    const ma = a.match(/^(\d)ème(.*)$/);
+    const mb = b.match(/^(\d)ème(.*)$/);
+    if (ma && mb) {
+      const na = parseInt(ma[1], 10), nb = parseInt(mb[1], 10);
+      if (na !== nb) return nb - na;
+      const sa = ma[2], sb = mb[2];
+      const numA = parseInt(sa, 10), numB = parseInt(sb, 10);
+      if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
+      return sa.localeCompare(sb, 'fr');
+    }
+    return a.localeCompare(b, 'fr');
+  }
+
+  function niveauOf(classe) {
+    const m = classe.match(/^(\d)ème/);
+    return m ? `${m[1]}ème` : 'Autres';
+  }
+
+  function escapeHtml(str) {
+    return (str || '').toString()
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function computeStats(list) {
+    const total = list.length;
+    const filles = list.filter(s => s.sexe === 'Fille').length;
+    const garcons = list.filter(s => s.sexe === 'Garçon').length;
+    const avecOption = list.filter(s => s.option && s.option.trim() !== '').length;
+    const optionBreakdown = {};
+    list.forEach(s => {
+      if (s.option && s.option.trim() !== '') {
+        optionBreakdown[s.option] = (optionBreakdown[s.option] || 0) + 1;
+      }
+    });
+    return { total, filles, garcons, avecOption, optionBreakdown };
+  }
+
+  function sortStudents(list) {
+    return [...list].sort((a, b) => a.nomPrenom.localeCompare(b.nomPrenom, 'fr', { sensitivity: 'base' }));
+  }
+
+  function renderAll() {
+    const classes = getDistinctClasses();
+    if (!classes.length) {
+      selectorEmpty.style.display = 'block';
+      appBody.style.display = 'none';
+      return;
+    }
+    selectorEmpty.style.display = 'none';
+    appBody.style.display = 'block';
+
+    selectedClasses = selectedClasses.filter(c => classes.includes(c)).sort(compareClasseNames);
+    saveSelected();
+
+    if (activeTab !== 'selection' && !selectedClasses.includes(activeTab)) {
+      activeTab = 'selection';
+    }
+
+    renderTabBar(classes);
+    renderTabContent(classes);
+  }
+
+  function renderTabBar(classes) {
+    let html = `<button class="tab-btn ${activeTab === 'selection' ? 'active' : ''}" data-tab="selection">⚙ Sélection des classes</button>`;
+    selectedClasses.forEach(c => {
+      html += `<button class="tab-btn ${activeTab === c ? 'active' : ''}" data-tab="${escapeHtml(c)}">${escapeHtml(c)}</button>`;
+    });
+    tabBar.innerHTML = html;
+    tabBar.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        renderTabBar(classes);
+        renderTabContent(classes);
+      });
+    });
+  }
+
+  function renderTabContent(classes) {
+    if (activeTab === 'selection') {
+      renderSelectionTab(classes);
+    } else {
+      renderClassTab(activeTab);
+    }
+  }
+
+  function renderSelectionTab(classes) {
+    const groups = {};
+    classes.forEach(c => {
+      const g = niveauOf(c);
+      if (!groups[g]) groups[g] = [];
+      groups[g].push(c);
+    });
+    const niveauOrder = ['6ème', '5ème', '4ème', '3ème', 'Autres'];
+    const orderedGroups = Object.keys(groups).sort((a, b) => niveauOrder.indexOf(a) - niveauOrder.indexOf(b));
+
+    const groupsHtml = orderedGroups.map(g => {
+      const items = groups[g].map(c => {
+        const count = students.filter(s => s.classe === c).length;
+        const isChecked = selectedClasses.includes(c);
+        return `<label class="${isChecked ? 'selected' : ''}"><input type="checkbox" value="${escapeHtml(c)}" ${isChecked ? 'checked' : ''}> ${escapeHtml(c)} <span style="color:var(--muted);">(${count})</span></label>`;
+      }).join('');
+      return `<div class="niveau-group"><h3>${g}</h3><div class="checkbox-grid">${items}</div></div>`;
+    }).join('');
+
+    tabContent.innerHTML = `
+      <section class="panel">
+        <h2>Sélection des classes à afficher</h2>
+        <div class="selector-toolbar">
+          <span style="font-size:0.85rem;color:var(--muted);">${classes.length} classe(s) disponible(s) — ${students.length} élève(s) au total</span>
+          <div class="links">
+            <a id="selectAllLink">Tout cocher</a>
+            <a id="selectNoneLink">Tout décocher</a>
+          </div>
+        </div>
+        <div id="niveauGroups">${groupsHtml}</div>
+        <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;">
+          <button class="btn btn-outline" id="btnApplySelection">Afficher les classes sélectionnées</button>
+          ${selectedClasses.length ? `
+            <button class="btn btn-outline btn-small" id="btnExportAll">⇩ Exporter les classes sélectionnées</button>
+            <button class="btn btn-outline btn-small" id="btnPushAll">📤 Créer tous les onglets Google Sheet</button>
+          ` : ''}
+        </div>
+      </section>`;
+
+    const niveauGroups = document.getElementById('niveauGroups');
+    niveauGroups.querySelectorAll('input[type=checkbox]').forEach(cb => {
+      cb.addEventListener('change', () => cb.closest('label').classList.toggle('selected', cb.checked));
+    });
+    document.getElementById('selectAllLink').addEventListener('click', () => {
+      niveauGroups.querySelectorAll('input[type=checkbox]').forEach(cb => {
+        cb.checked = true;
+        cb.closest('label').classList.add('selected');
+      });
+    });
+    document.getElementById('selectNoneLink').addEventListener('click', () => {
+      niveauGroups.querySelectorAll('input[type=checkbox]').forEach(cb => {
+        cb.checked = false;
+        cb.closest('label').classList.remove('selected');
+      });
+    });
+    document.getElementById('btnApplySelection').addEventListener('click', () => {
+      const checked = Array.from(niveauGroups.querySelectorAll('input[type=checkbox]:checked')).map(cb => cb.value);
+      selectedClasses = checked.sort(compareClasseNames);
+      saveSelected();
+      renderAll();
+    });
+    const btnExportAll = document.getElementById('btnExportAll');
+    if (btnExportAll) btnExportAll.addEventListener('click', exportAllClassesToExcel);
+    const btnPushAll = document.getElementById('btnPushAll');
+    if (btnPushAll) btnPushAll.addEventListener('click', pushAllClassesToGoogleSheet);
+  }
+
+  function renderClassTab(classe) {
+    const list = sortStudents(students.filter(s => s.classe === classe));
+    const stats = computeStats(list);
+    const optionTitle = Object.entries(stats.optionBreakdown).map(([k, v]) => `${k}: ${v}`).join(' • ');
+
+    const inputSize = (value, min, max) => Math.max(min, Math.min(max, (value || '').length + 2));
+
+    const rows = list.map((s, idx) => `
+      <tr data-id="${s.id}">
+        <td class="col-numero">${idx + 1}</td>
+        <td><input class="cell-input" type="text" data-field="nomPrenom" value="${escapeHtml(s.nomPrenom)}" size="${inputSize(s.nomPrenom, 12, 30)}"></td>
+        <td><input class="cell-input" type="text" data-field="classe" value="${escapeHtml(s.classe)}" size="${inputSize(s.classe, 5, 10)}"></td>
+        <td>
+          <select class="cell-input" data-field="sexe">
+            <option value="" ${s.sexe === '' ? 'selected' : ''}></option>
+            <option value="Fille" ${s.sexe === 'Fille' ? 'selected' : ''}>Fille</option>
+            <option value="Garçon" ${s.sexe === 'Garçon' ? 'selected' : ''}>Garçon</option>
+          </select>
+        </td>
+        <td><input class="cell-input" type="text" data-field="option" value="${escapeHtml(s.option)}" size="${inputSize(s.option, 4, 20)}"></td>
+        <td><button class="btn-icon-delete" title="Supprimer cet élève">✕</button></td>
+      </tr>`).join('');
+
+    const body = list.length
+      ? `<div class="table-wrap"><table>
+          <thead><tr><th>Numéro</th><th>Nom Prénom</th><th>Classe</th><th>Sexe</th><th>Option</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div>`
+      : `<div class="empty-state">Aucun élève dans cette classe.</div>`;
+
+    tabContent.innerHTML = `
+      <div class="class-card">
+        <div class="class-card-header">
+          <h2>${escapeHtml(classe)}</h2>
+          <div class="stats">
+            <span class="chip total">👥 Total : ${stats.total}</span>
+            <span class="chip fille">♀ Filles : ${stats.filles}</span>
+            <span class="chip garcon">♂ Garçons : ${stats.garcons}</span>
+            ${stats.avecOption > 0 ? `<span class="chip option" title="${escapeHtml(optionTitle)}">★ Avec option : ${stats.avecOption}</span>` : ''}
+          </div>
+          <div class="stats">
+            <button class="btn btn-export btn-small" id="btnExportClasse">⇩ Exporter Excel</button>
+            <button class="btn btn-outline btn-small" id="btnPushSheet">📤 Créer l'onglet dans Google Sheet</button>
+          </div>
+        </div>
+        <div id="pushStatus" style="display:none;padding:10px 20px;font-size:0.82rem;"></div>
+        ${body}
+        <div class="add-row-bar">
+          <button class="btn btn-outline btn-small" id="btnAddStudent">+ Ajouter un élève</button>
+        </div>
+      </div>`;
+
+    document.getElementById('btnExportClasse').addEventListener('click', () => exportClasseToExcel(classe));
+    document.getElementById('btnPushSheet').addEventListener('click', () => pushClasseToGoogleSheet(classe));
+    document.getElementById('btnAddStudent').addEventListener('click', () => addStudentToClass(classe));
+
+    tabContent.querySelectorAll('tbody tr').forEach(tr => {
+      const id = tr.dataset.id;
+      tr.querySelectorAll('[data-field]').forEach(el => {
+        el.addEventListener('change', () => updateStudentField(id, el.dataset.field, el.value));
+      });
+      tr.querySelector('.btn-icon-delete').addEventListener('click', () => deleteStudent(id));
+    });
+  }
+
+  function updateStudentField(id, field, rawValue) {
+    const student = students.find(s => s.id === id);
+    if (!student) return;
+    if (field === 'classe') {
+      const newClasse = normalizeClasse(rawValue) || student.classe;
+      student.classe = newClasse;
+      if (!selectedClasses.includes(newClasse)) {
+        selectedClasses = [...selectedClasses, newClasse].sort(compareClasseNames);
+        saveSelected();
+      }
+      activeTab = newClasse;
+    } else {
+      student[field] = rawValue.trim();
+    }
+    saveStudents();
+    renderAll();
+  }
+
+  function deleteStudent(id) {
+    const student = students.find(s => s.id === id);
+    if (!student) return;
+    if (!confirm(`Supprimer ${student.nomPrenom || 'cet élève'} de la liste ?`)) return;
+    students = students.filter(s => s.id !== id);
+    saveStudents();
+    renderAll();
+  }
+
+  function addStudentToClass(classe) {
+    const student = { id: genId(), nomPrenom: '', classe, sexe: '', option: '' };
+    students.push(student);
+    saveStudents();
+    renderAll();
+    const input = tabContent.querySelector(`tr[data-id="${student.id}"] [data-field="nomPrenom"]`);
+    if (input) input.focus();
+  }
+
+  function exportClasseToExcel(classe) {
+    const list = sortStudents(students.filter(s => s.classe === classe));
+    const data = list.map((s, idx) => ({
+      'Numéro': idx + 1,
+      'Nom Prénom': s.nomPrenom,
+      'Sexe': s.sexe,
+      'Option': s.option
+    }));
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, classe.substring(0, 31));
+    XLSX.writeFile(wb, `${classe}.xlsx`);
+  }
+
+  function setPushStatus(kind, message) {
+    const el = document.getElementById('pushStatus');
+    if (!el) return;
+    if (!message) { el.style.display = 'none'; el.textContent = ''; return; }
+    el.style.display = 'block';
+    el.textContent = message;
+    el.style.color = kind === 'error' ? 'var(--danger)' : (kind === 'success' ? '#15803d' : 'var(--muted)');
+  }
+
+  function getAppsScriptUrl() {
+    let url = localStorage.getItem(LS_APPS_SCRIPT_URL);
+    if (!url) {
+      const entered = prompt(
+        "Collez l'URL de déploiement de votre Google Apps Script (se termine par /exec).\n" +
+        "Voir le fichier AppsScript-CréerOnglets.gs fourni pour le code à déployer.",
+        ''
+      );
+      if (!entered || !entered.trim()) return null;
+      url = entered.trim();
+      localStorage.setItem(LS_APPS_SCRIPT_URL, url);
+    }
+    return url;
+  }
+
+  async function postClasseToAppsScript(url, classe) {
+    const list = sortStudents(students.filter(s => s.classe === classe));
+    const payload = {
+      classe,
+      students: list.map((s, idx) => ({ numero: idx + 1, nomPrenom: s.nomPrenom, sexe: s.sexe, option: s.option }))
+    };
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || "Erreur inconnue côté Google Sheet.");
+    return json;
+  }
+
+  async function pushClasseToGoogleSheet(classe) {
+    const url = getAppsScriptUrl();
+    if (!url) return;
+    setPushStatus('loading', "Envoi vers Google Sheet...");
+    try {
+      const json = await postClasseToAppsScript(url, classe);
+      setPushStatus('success', `Onglet "${classe}" créé/mis à jour dans Google Sheet (${json.count} élève(s)).`);
+    } catch (err) {
+      setPushStatus('error', "Échec de l'envoi vers Google Sheet : " + (err.message || 'erreur inconnue') + ". Vérifiez que le script est bien déployé et réessayez.");
+    }
+  }
+
+  function exportAllClassesToExcel() {
+    if (!selectedClasses.length) return;
+    const wb = XLSX.utils.book_new();
+    selectedClasses.forEach(classe => {
+      const list = sortStudents(students.filter(s => s.classe === classe));
+      const data = list.map((s, idx) => ({
+        'Numéro': idx + 1,
+        'Nom Prénom': s.nomPrenom,
+        'Sexe': s.sexe,
+        'Option': s.option
+      }));
+      const ws = XLSX.utils.json_to_sheet(data);
+      XLSX.utils.book_append_sheet(wb, ws, classe.substring(0, 31));
+    });
+    XLSX.writeFile(wb, `EPS - Classes 2026-2027.xlsx`);
+  }
+
+  async function pushAllClassesToGoogleSheet() {
+    if (!selectedClasses.length) return;
+    const url = getAppsScriptUrl();
+    if (!url) return;
+    const results = [];
+    for (const classe of selectedClasses) {
+      try {
+        const json = await postClasseToAppsScript(url, classe);
+        results.push(`✓ ${classe} (${json.count} élève(s))`);
+      } catch (err) {
+        results.push(`✗ ${classe} : ${err.message || 'erreur inconnue'}`);
+      }
+    }
+    alert("Résultat de la création des onglets Google Sheet :\n\n" + results.join('\n'));
+  }
+
+  updateImportStatusText();
+  renderAll();
+})();
+</script>
+</body>
+</html>
