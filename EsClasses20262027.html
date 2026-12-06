@@ -2,11 +2,25 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EPS - Classes 2026-2027</title>
-<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>TestVMA</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TestVMA">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="version.js"></script>
+<script src="lib/papaparse.min.js"></script>
+<script src="lib/xlsx.full.min.js"></script>
 <style>
+  #updateToast {
+    position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%); z-index: 9999; max-width: 92vw;
+    background: #1e293b; color: #fff; padding: 12px 18px; border-radius: 12px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.3); font-size: .9rem; display: none;
+  }
+  #appVersion { font-weight: 600; }
   :root {
     --primary: #2563eb;
     --primary-dark: #1d4ed8;
@@ -345,7 +359,41 @@
   </div>
 </main>
 
-<footer>EPS - Classes 2026-2027</footer>
+<footer>EPS - Classes 2026-2027 · Version <span id="appVersion"></span></footer>
+<div id="updateToast" role="status"></div>
+
+<script>
+(function () {
+  const ver = self.APP_VERSION || '';
+  document.getElementById('appVersion').textContent = ver;
+  if (!('serviceWorker' in navigator)) return;
+  const toast = document.getElementById('updateToast');
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloading) return; // première installation : pas de notification
+    reloading = true;
+    try { sessionStorage.setItem('testvma_updated', '1'); } catch (e) {}
+    location.reload();
+  });
+  try {
+    if (sessionStorage.getItem('testvma_updated')) {
+      sessionStorage.removeItem('testvma_updated');
+      toast.textContent = '✔ Application mise à jour : version ' + ver;
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 8000);
+    }
+  } catch (e) {}
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) reg.update().catch(() => {});
+      });
+    }).catch(() => {});
+  });
+})();
+</script>
 
 <script>
 (function () {
