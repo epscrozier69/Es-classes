@@ -1,4 +1,4 @@
-// Service worker TestVMA
+// Service worker ClassesEPS
 // Stratégie : réseau d'abord (dernière version à chaque ouverture), cache en repli hors ligne.
 importScripts("./version.js");
 const CACHE = "testvma-" + self.APP_VERSION;

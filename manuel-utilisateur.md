@@ -1,4 +1,4 @@
-# Manuel utilisateur – TestVMA
+# Manuel utilisateur – ClassesEPS
 
 ## Installation (PWA)
 1. Publier le dépôt sur GitHub Pages (https obligatoire).
@@ -6,7 +6,7 @@
 3. Installer :
    - Android : menu ⋮ de Chrome › « Installer l'application » (ou « Ajouter à l'écran d'accueil »).
    - Ordinateur : icône d'installation dans la barre d'adresse.
-4. L'icône s'appelle **TestVMA**. L'application fonctionne ensuite hors connexion.
+4. L'icône s'appelle **ClassesEPS**. L'application fonctionne ensuite hors connexion.
 
 ## Mises à jour
 - À chaque ouverture avec du réseau, la dernière version est récupérée automatiquement ; la page se recharge et une notification « Application mise à jour : version JJ/MM/AAAA-N » s'affiche.
