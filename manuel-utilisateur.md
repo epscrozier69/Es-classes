@@ -18,3 +18,6 @@
 
 ## Publier une nouvelle version (développeur)
 Modifier le numéro dans `version.js` (format JJ/MM/AAAA-N, N incrémenté pour chaque mise à jour du jour), puis pousser sur GitHub.
+
+## Vérifier que l'application est prête hors connexion
+Avec du réseau, ouvrir l'application et vérifier en bas de page le message **« ✔ Prête hors connexion »**. À faire une fois sur chaque appareil. Importer aussi les listes d'élèves avec du réseau : elles restent ensuite sur l'appareil.
